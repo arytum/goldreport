@@ -2,6 +2,7 @@ import { report, type Signal } from "@/lib/data";
 import { dayLabel, linkWords, monthLabel, pct, signed, ts, usd } from "@/lib/format";
 import { PriceTracker } from "@/components/PriceTracker";
 import { Factors } from "@/components/Factors";
+import { Logo } from "@/components/Logo";
 import { ConeChart } from "@/components/ConeChart";
 
 const NAV = [
@@ -87,9 +88,12 @@ export default function Page() {
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-page/90 backdrop-blur">
         <div className="mx-auto flex h-[52px] max-w-6xl items-center gap-5 px-4 sm:px-6">
-          <a href="#top" className="flex shrink-0 items-center gap-2 font-display text-[19px] font-semibold">
-            <span aria-hidden className="inline-block h-3.5 w-3.5 rounded-[3px] bg-gold" />
-            Gold Report
+          <a href="#top" className="flex shrink-0 items-center gap-2">
+            <Logo className="size-7" />
+            <span className="leading-tight">
+              <span className="block text-[15px] font-semibold tracking-tight">Tummala Gold</span>
+              <span className="block text-[10px] font-medium uppercase tracking-wider text-ink-3">Gold Price Report</span>
+            </span>
           </a>
           <nav aria-label="Sections" className="no-scrollbar -mr-4 flex flex-1 gap-1 overflow-x-auto pr-4 sm:justify-end">
             {NAV.map(([label, href]) => (
@@ -341,6 +345,7 @@ export default function Page() {
 
       <footer className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-8 text-[13px] leading-relaxed text-ink-2 sm:px-6">
+          <div className="mb-3 flex items-center gap-2 text-ink"><Logo className="size-5" /><span className="text-[14px] font-semibold tracking-tight">Tummala Gold</span></div>
           <p>Data last updated {updated}. Prices refresh every few minutes while markets are open; the report data refreshes each weekday.</p>
           <p className="mt-1">For information only. Nothing here is investment advice.</p>
         </div>

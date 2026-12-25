@@ -1,4 +1,4 @@
-# Gold Report
+# Tummala Gold
 
 A live gold price tracker and a plain-English report on what has driven gold over the last 30 years. Deployed at [gold.tummala.net](https://gold.tummala.net).
 
