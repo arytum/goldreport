@@ -211,7 +211,7 @@ function CentralBankCard({ cb, signal }: { cb: Report["centralBanks"]; signal: S
       <div className="mt-4 border-t border-line pt-3">
         <CentralBankChart rows={rows} />
       </div>
-      <footer className="mt-2 text-[12px] text-ink-3">Source: {cb.source}. Annual figures; the current year is added once the full-year report is published.</footer>
+      <footer className="mt-2 text-[12px] text-ink-3">Source: {cb.source}. Annual figures as published in each year&rsquo;s report; the Council revises them later, so other sources can differ by a few tonnes. The current year is added once its full-year report is out.</footer>
     </article>
   );
 }

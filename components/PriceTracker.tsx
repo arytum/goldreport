@@ -57,10 +57,15 @@ export function PriceTracker(p: Props) {
     if ("months" in r) {
       const from = Math.max(0, p.months.length - r.months);
       const labels = p.months.slice(from);
+      // end the line at the current price so it agrees with the headline and tiles
+      const ys = (real ? p.goldReal : p.gold).slice(from);
+      ys[ys.length - 1] = real ? (ys[ys.length - 1] * price) / p.gold[p.gold.length - 1] : price;
+      const text = labels.map(monthLabel);
+      text[text.length - 1] = "Now";
       return {
-        labels: labels.map(monthLabel),
+        labels: text,
         xs: labels.map(ts),
-        ys: (real ? p.goldReal : p.gold).slice(from),
+        ys,
         shade: p.recession.slice(from),
       };
     }
@@ -73,7 +78,7 @@ export function PriceTracker(p: Props) {
     const cut = ts(rows[rows.length - 1][0]) - r.days * 86400000;
     const sel = rows.filter(([d]) => ts(d) >= cut);
     return { labels: sel.map(([d]) => dayLabel(d)), xs: sel.map(([d]) => ts(d)), ys: sel.map(([, v]) => v), shade: undefined };
-  }, [range, real, live, p]);
+  }, [range, real, live, p, price]);
 
   const first = s.ys[0], end = s.ys[s.ys.length - 1];
   const periodChange = (end / first - 1) * 100;
@@ -130,7 +135,7 @@ export function PriceTracker(p: Props) {
               <span className="ml-2">{s.labels[0]} to {s.labels[s.labels.length - 1]}</span>
             </span>
           )}
-          <span className="hidden sm:inline">{long ? (real ? "Monthly average, in today's dollars" : "Monthly average") : "Daily close"}{s.shade ? " · shaded: US recessions" : ""}</span>
+          <span className="hidden sm:inline">{long ? (real ? "Monthly average, in today's dollars; latest point is the current price" : "Monthly average; latest point is the current price") : "Daily close"}{s.shade ? " · shaded: US recessions" : ""}</span>
         </div>
 
         <TimeChart

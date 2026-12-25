@@ -18,7 +18,7 @@ const NAV = [
 // The five chapters of the last 30 years. Prices are filled in from the data.
 const ERAS = [
   { from: null, to: "2001-04", title: "The unloved metal", text: "Stocks were booming, the dollar was strong and inflation was tame. Central banks, including the Bank of England, were selling their gold. Prices sank to a 20-year low." },
-  { from: "2001-04", to: "2011-09", title: "The great bull run", text: "A falling dollar, the launch of gold ETFs in 2004, surging demand from China and India, then the 2008 financial crisis and money-printing by the Fed. Gold rose for ten years straight." },
+  { from: "2001-04", to: "2011-09", title: "The great bull run", text: "A falling dollar, the launch of gold ETFs in 2004, surging demand from China and India, then the 2008 financial crisis and money-printing by the Fed. Gold rose year after year for a decade." },
   { from: "2011-09", to: "2015-12", title: "The hangover", text: "The crisis faded, the Fed signalled an end to stimulus, real interest rates rose and the dollar strengthened. Gold lost more than a third of its value." },
   { from: "2015-12", to: "2020-08", title: "Rates fall below zero", text: "Real interest rates slid back below zero, then the pandemic brought the largest stimulus in history. Gold set a new record above $2,000." },
   { from: "2020-08", to: "2022-10", title: "The rate shock", text: "Inflation hit 40-year highs, but the Fed's fastest rate hikes in decades and a soaring dollar outweighed it. Gold drifted lower, a reminder that inflation alone does not lift gold." },
@@ -82,7 +82,7 @@ export default function Page() {
     return monthLabel(`${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`);
   });
   const h12 = outlook.history12;
-  const updated = new Date(report.generatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const updated = new Date(report.generatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
 
   return (
     <>
@@ -195,8 +195,8 @@ export default function Page() {
                 const w = Math.abs(r) * 50;
                 return (
                   <li key={f.id}>
-                    <a href={`#f-${f.id}`} className="group grid grid-cols-[minmax(0,1fr)_minmax(90px,38%)_46px] items-center gap-3 rounded-lg px-1 py-2 hover:bg-mute-bg sm:grid-cols-[220px_1fr_150px]">
-                      <span className="truncate text-[14px] font-medium group-hover:underline sm:text-[15px]">{f.name}</span>
+                    <a href={`#f-${f.id}`} className="group grid grid-cols-[minmax(0,1fr)_84px_44px] items-center gap-3 rounded-lg px-1 py-2 hover:bg-mute-bg sm:grid-cols-[220px_1fr_150px]">
+                      <span className="text-[14px] leading-snug font-medium group-hover:underline sm:truncate sm:text-[15px]">{f.name}</span>
                       <span className="relative block h-4" aria-hidden>
                         <span className="absolute inset-y-0 left-1/2 w-px bg-[var(--axis)]" />
                         <span

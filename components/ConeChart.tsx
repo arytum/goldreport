@@ -62,7 +62,7 @@ export function ConeChart({ history, cone, futureLabels }: Props) {
             <circle cx={x(nH)} cy={y(history[nH].v)} r={4.5} fill="var(--gold)" stroke="var(--surface)" strokeWidth={2} />
             <text x={x(nH) - 6} y={T + 10} fontSize={11} fill="var(--ink-2)" textAnchor="end">Today</text>
             <text x={x(nH) + 6} y={T + 10} fontSize={11} fill="var(--ink-2)">Possible paths →</text>
-            {[0, 12, nH, nH + 12, total].map((m) => (
+            {(plotW < 420 ? [0, nH, total] : [0, 12, nH, nH + 12, total]).map((m) => (
               <text key={m} x={x(m)} y={H - 6} fontSize={11} fill="var(--ink-3)" textAnchor={m === 0 ? "start" : m === total ? "end" : "middle"}>
                 {m <= nH ? history[m].label : futureLabels[m - nH]}
               </text>
