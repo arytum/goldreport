@@ -10,7 +10,7 @@ export default function OgImage() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 90, background: "#100f0d", color: "#f1eee8" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          <Mark size={120} />
+          <Mark size={120} id="og" />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 76, fontWeight: 600, letterSpacing: -2 }}>Tummala Gold</div>
             <div style={{ fontSize: 26, letterSpacing: 5, color: "#d9a21b" }}>GOLD PRICE REPORT</div>

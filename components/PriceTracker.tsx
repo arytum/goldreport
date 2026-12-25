@@ -17,6 +17,8 @@ type Props = {
 };
 
 const RANGES = [
+  { id: "1D", intraday: "1d" },
+  { id: "1W", intraday: "1w" },
   { id: "1M", days: 31 },
   { id: "6M", days: 183 },
   { id: "1Y", days: 366 },
@@ -44,6 +46,22 @@ export function PriceTracker(p: Props) {
     return () => { stop = true; clearInterval(id); };
   }, []);
 
+  // intraday points for 1D / 1W, fetched when first needed and refreshed while in view
+  const [intra, setIntra] = useState<Record<string, [number, number][] | "error">>({});
+  const intraKey = range === "1D" ? "1d" : range === "1W" ? "1w" : null;
+  useEffect(() => {
+    if (!intraKey) return;
+    let stop = false;
+    const load = () =>
+      fetch(`/api/intraday?range=${intraKey}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { if (!stop) setIntra((m) => ({ ...m, [intraKey]: j?.points?.length > 1 ? j.points : m[intraKey] ?? "error" })); })
+        .catch(() => { if (!stop) setIntra((m) => ({ ...m, [intraKey]: m[intraKey] ?? "error" })); });
+    load();
+    const id = setInterval(load, 2 * 60 * 1000);
+    return () => { stop = true; clearInterval(id); };
+  }, [intraKey]);
+
   const price = live?.price ?? p.last;
   const prev = live?.prev ?? p.prev;
   const dayChange = (price / prev - 1) * 100;
@@ -54,6 +72,14 @@ export function PriceTracker(p: Props) {
   const long = range === "10Y" || range === "30Y";
   const s = useMemo(() => {
     const r = RANGES.find((x) => x.id === range)!;
+    if ("intraday" in r) {
+      const pts = intra[r.intraday];
+      if (!pts || pts === "error") return { labels: [], xs: [], ys: [], shade: undefined, state: pts === "error" ? "error" : "loading" };
+      const fmt = new Intl.DateTimeFormat("en-US", r.id === "1D"
+        ? { hour: "numeric", minute: "2-digit" }
+        : { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      return { labels: pts.map(([t]) => fmt.format(t)), xs: pts.map(([t]) => t), ys: pts.map(([, v]) => v), shade: undefined, localTime: true };
+    }
     if ("months" in r) {
       const from = Math.max(0, p.months.length - r.months);
       const labels = p.months.slice(from);
@@ -78,12 +104,17 @@ export function PriceTracker(p: Props) {
     const cut = ts(rows[rows.length - 1][0]) - r.days * 86400000;
     const sel = rows.filter(([d]) => ts(d) >= cut);
     return { labels: sel.map(([d]) => dayLabel(d)), xs: sel.map(([d]) => ts(d)), ys: sel.map(([, v]) => v), shade: undefined };
-  }, [range, real, live, p, price]);
+  }, [range, real, live, p, price, intra]);
 
   const first = s.ys[0], end = s.ys[s.ys.length - 1];
   const periodChange = (end / first - 1) * 100;
   const hi = hover != null && hover < s.ys.length ? hover : null;
   const up = dayChange >= 0;
+  const intraday = intraKey != null;
+  const note = range === "1D" ? "5-minute prices over the last 24 hours, in your local time; gaps are when the market was closed"
+    : range === "1W" ? "30-minute prices over the last 7 days, in your local time; gaps are when the market was closed"
+    : long ? (real ? "Monthly average, in today's dollars; latest point is the current price" : "Monthly average; latest point is the current price")
+    : "Daily close";
 
   return (
     <div>
@@ -112,7 +143,7 @@ export function PriceTracker(p: Props) {
                 key={r.id}
                 onClick={() => { setRange(r.id); setHover(null); }}
                 aria-pressed={range === r.id}
-                className={`min-w-[44px] rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors ${range === r.id ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink"}`}
+                className={`min-w-[35px] rounded-full px-2 py-1.5 text-[13px] sm:min-w-[44px] sm:px-3 font-semibold transition-colors ${range === r.id ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink"}`}
               >
                 {r.id}
               </button>
@@ -126,25 +157,33 @@ export function PriceTracker(p: Props) {
           )}
         </div>
 
-        <div className="mt-4 flex min-h-[44px] flex-wrap items-baseline justify-between gap-x-4 text-[13px] text-ink-2" aria-live="off">
-          {hi != null ? (
-            <span><span className="text-ink-2">{s.labels[hi]}</span> <span className="tnum ml-1 text-[20px] font-semibold text-ink">{usd(s.ys[hi], long ? 0 : 2)}</span></span>
-          ) : (
-            <span>
-              <span className={`tnum text-[20px] font-semibold ${periodChange >= 0 ? "text-good" : "text-bad"}`}>{pct(periodChange)}</span>
-              <span className="ml-2">{s.labels[0]} to {s.labels[s.labels.length - 1]}</span>
-            </span>
-          )}
-          <span className="hidden sm:inline">{long ? (real ? "Monthly average, in today's dollars; latest point is the current price" : "Monthly average; latest point is the current price") : "Daily close"}{s.shade ? " · shaded: US recessions" : ""}</span>
-        </div>
+        {s.ys.length < 2 ? (
+          <div className="mt-4 flex h-[364px] items-center justify-center text-center text-[14px] text-ink-2">
+            {"state" in s && s.state === "error" ? "Intraday prices are unavailable right now. Try again in a few minutes, or pick a longer range." : "Loading prices…"}
+          </div>
+        ) : (
+          <>
+            <div className="mt-4 flex min-h-[44px] flex-wrap items-baseline justify-between gap-x-4 text-[13px] text-ink-2" aria-live="off">
+              {hi != null ? (
+                <span><span className="text-ink-2">{s.labels[hi]}</span> <span className="tnum ml-1 text-[20px] font-semibold text-ink">{usd(s.ys[hi], long ? 0 : 2)}</span></span>
+              ) : (
+                <span>
+                  <span className={`tnum text-[20px] font-semibold ${periodChange >= 0 ? "text-good" : "text-bad"}`}>{pct(periodChange, intraday ? 2 : 1)}</span>
+                  <span className="ml-2">{s.labels[0]} to {s.labels[s.labels.length - 1]}</span>
+                </span>
+              )}
+              <span className="hidden sm:inline">{note}{s.shade ? " · shaded: US recessions" : ""}</span>
+            </div>
 
-        <TimeChart
-          xs={s.xs} ys={s.ys} color="var(--gold)" height={320} log={long && !real} area areaColor="var(--gold-soft)"
-          fmt={(v) => (v >= 1000 ? `$${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : `$${Math.round(v)}`)}
-          hover={hi} onHover={setHover} shade={s.shade}
-          label={`Gold price, ${range} range, from ${usd(first)} to ${usd(end)}`}
-        />
-        <p className="mt-2 text-[12px] text-ink-3 sm:hidden">{long ? (real ? "Monthly average, in today's dollars." : "Monthly average.") : "Daily close."}{s.shade ? " Shaded bands are US recessions." : ""} Drag across the chart to read values.</p>
+            <TimeChart
+              xs={s.xs} ys={s.ys} color="var(--gold)" height={320} log={long && !real} area areaColor="var(--gold-soft)"
+              fmt={(v) => (long && v >= 1000 ? `$${v / 1000}k` : usd(v))}
+              hover={hi} onHover={setHover} shade={s.shade} localTime={intraday} gapMs={range === "1D" ? 20 * 60000 : range === "1W" ? 2 * 3600000 : undefined}
+              label={`Gold price, ${range} range, from ${usd(first)} to ${usd(end)}`}
+            />
+          </>
+        )}
+        <p className="mt-2 text-[12px] text-ink-3 sm:hidden">{note}.{s.shade ? " Shaded bands are US recessions." : ""} Drag across the chart to read values.</p>
       </div>
     </div>
   );

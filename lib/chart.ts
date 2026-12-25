@@ -24,10 +24,32 @@ export function logTicks(min: number, max: number): number[] {
 
 export type XTick = { t: number; label: string };
 
-export function timeTicks(t0: number, t1: number, width: number): XTick[] {
+export function timeTicks(t0: number, t1: number, width: number, local = false): XTick[] {
   const span = t1 - t0;
   const maxTicks = Math.max(2, Math.floor(width / 64));
   const out: XTick[] = [];
+  if (local) {
+    // intraday: real timestamps, labelled in the viewer's own time zone
+    if (span <= 2 * DAY) {
+      const hours = span / 3600000;
+      const step = [1, 2, 3, 4, 6, 12].find((s) => hours / s <= maxTicks) ?? 12;
+      const d = new Date(t0);
+      d.setMinutes(0, 0, 0);
+      for (let t = d.getTime(); t <= t1; t += 3600000) {
+        const h = new Date(t).getHours();
+        if (t >= t0 && h % step === 0) out.push({ t, label: `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}` });
+      }
+      return out;
+    }
+    const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const step = Math.ceil(span / DAY / maxTicks);
+    const d = new Date(t0);
+    d.setHours(0, 0, 0, 0);
+    for (let i = 0; d.getTime() <= t1; d.setDate(d.getDate() + 1), i++) {
+      if (d.getTime() >= t0 && i % step === 0) out.push({ t: d.getTime(), label: `${WD[d.getDay()]} ${d.getDate()}` });
+    }
+    return out;
+  }
   if (span < 75 * DAY) {
     const step = Math.ceil(span / DAY / maxTicks / 7) * 7 || 7;
     for (let t = t1; t >= t0; t -= step * DAY) {

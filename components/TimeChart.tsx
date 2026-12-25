@@ -18,13 +18,17 @@ type Props = {
   /** 1 where the background should be shaded (recessions) */
   shade?: number[];
   showX?: boolean;
+  /** x values are real timestamps to label in the viewer's time zone */
+  localTime?: boolean;
+  /** break the line where neighbouring points are further apart than this (market closed) */
+  gapMs?: number;
   label: string;
 };
 
 const GUTTER = 48;
 const TOP = 8;
 
-export function TimeChart({ xs, ys, color, height, log, area, areaColor, fmt, hover, onHover, shade, showX = true, label }: Props) {
+export function TimeChart({ xs, ys, color, height, log, area, areaColor, fmt, hover, onHover, shade, showX = true, localTime, gapMs, label }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const bottom = showX ? 22 : 6;
   const plotW = Math.max(0, width - GUTTER);
@@ -57,9 +61,9 @@ export function TimeChart({ xs, ys, color, height, log, area, areaColor, fmt, ho
     const base = TOP + plotH;
     for (let i = 0; i < xs.length; i++) {
       const v = ys[i];
-      if (v == null) {
+      if (v == null || (open && gapMs && xs[i] - xs[i - 1] > gapMs)) {
         if (open) { areaD += `L${lastX.toFixed(1)},${base}L${startX.toFixed(1)},${base}Z`; open = false; }
-        continue;
+        if (v == null) continue;
       }
       const px = x(xs[i]), py = y(v);
       if (!open) { d += `M${px.toFixed(1)},${py.toFixed(1)}`; areaD += `M${px.toFixed(1)},${py.toFixed(1)}`; startX = px; open = true; }
@@ -77,8 +81,8 @@ export function TimeChart({ xs, ys, color, height, log, area, areaColor, fmt, ho
       }
     }
     const zero = !useLog && lo < 0 && hi > 0 ? y(0) : null;
-    return { x, y, d, areaD, ticks, bands, zero, xt: timeTicks(t0, t1, plotW) };
-  }, [xs, ys, log, plotW, plotH, shade]);
+    return { x, y, d, areaD, ticks, bands, zero, xt: timeTicks(t0, t1, plotW, localTime) };
+  }, [xs, ys, log, plotW, plotH, shade, localTime, gapMs]);
 
   function move(e: React.PointerEvent<SVGRectElement>) {
     if (!g) return;

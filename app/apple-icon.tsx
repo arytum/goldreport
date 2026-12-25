@@ -6,5 +6,5 @@ export const contentType = "image/png";
 
 export default function AppleIcon() {
   // iOS rounds the corners itself, so the tile is drawn square
-  return new ImageResponse(<Mark size={180} radius={0} />, size);
+  return new ImageResponse(<Mark size={180} radius={0} id="ai" />, size);
 }
