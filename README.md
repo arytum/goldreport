@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gold Report
 
-## Getting Started
+A live gold price tracker and a plain-English report on what has driven gold over the last 30 years. Deployed at [gold.tummala.net](https://gold.tummala.net).
 
-First, run the development server:
+- Live price and a 1M to 30Y price chart, with an inflation-adjusted view
+- 20 factors (rates, dollar, inflation, fear, other markets, central bank buying), each charted against gold with its historical link and a verdict for today
+- A statistical outlook: the range of prices that would be normal over the next 24 months
+
+## Develop
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`npm run data` rebuilds `data/report.json` from FRED, Yahoo Finance, the DataHub gold-prices dataset and the Caldara-Iacoviello geopolitical risk index. No API keys are needed. A GitHub Action (`.github/workflows/refresh-data.yml`) runs it every weekday and commits the result, which triggers a new Vercel deploy.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Central bank purchases are annual figures from the World Gold Council and are updated by hand in `scripts/build-data.mjs`.
 
-## Learn More
+The live price comes from `/api/spot`, which is cached for five minutes.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Nothing in this project is investment advice.

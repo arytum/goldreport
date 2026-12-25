@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light;
+  --page: #f8f6f1;
+  --surface: #ffffff;
+  --ink: #1b1a17;
+  --ink-2: #66625a;
+  --ink-3: #8f8a80;
+  --line: #e6e2d9;
+  --grid: #ece9e1;
+  --axis: #c4bfb4;
+  --gold: #b98300;
+  --gold-soft: rgba(185, 131, 0, 0.12);
+  --gold-ink: #7a5600;
+  --factor: #257de0;
+  --factor-soft: rgba(37, 125, 224, 0.1);
+  --pos: #257de0;
+  --neg: #dc3c3d;
+  --shade: rgba(27, 26, 23, 0.06);
+  --good: #006c10;
+  --good-bg: #e7f4e8;
+  --bad: #b3261e;
+  --bad-bg: #fbeae9;
+  --mute-bg: #f0ede6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --page: #100f0d;
+    --surface: #1b1a17;
+    --ink: #f1eee8;
+    --ink-2: #a8a399;
+    --ink-3: #7d786f;
+    --line: #2e2c27;
+    --grid: #2a2824;
+    --axis: #4a473f;
+    --gold: #d28e05;
+    --gold-soft: rgba(210, 142, 5, 0.16);
+    --gold-ink: #e9b949;
+    --factor: #338ced;
+    --factor-soft: rgba(51, 140, 237, 0.14);
+    --pos: #338ced;
+    --neg: #eb6263;
+    --shade: rgba(255, 255, 255, 0.07);
+    --good: #53c556;
+    --good-bg: rgba(83, 197, 86, 0.14);
+    --bad: #f08a84;
+    --bad-bg: rgba(235, 98, 99, 0.16);
+    --mute-bg: #262420;
   }
 }
 
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
+  --color-factor: var(--factor);
+  --color-good: var(--good);
+  --color-good-bg: var(--good-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-mute-bg: var(--mute-bg);
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-display), Georgia, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
