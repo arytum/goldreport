@@ -2,12 +2,12 @@
 import { useSyncExternalStore } from "react";
 import { pct, usd } from "@/lib/format";
 
-// One shared switch: tapping any price change flips every one on the page between percent and dollars.
-let dollars = false;
+// One shared switch: dollars by default; tapping any price change flips every one on the page between dollars and percent.
+let dollars = true;
 const subs = new Set<() => void>();
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function toggleDollars() { dollars = !dollars; subs.forEach((f) => f()); }
-export function useDollars() { return useSyncExternalStore(subscribe, () => dollars, () => false); }
+export function useDollars() { return useSyncExternalStore(subscribe, () => dollars, () => true); }
 
 /** "+$1,234" / "−$12.30" */
 export function signedUsd(v: number, digits = 0) {
