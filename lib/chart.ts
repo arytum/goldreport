@@ -89,3 +89,47 @@ export function nearest(xs: number[], t: number): number {
   }
   return t - xs[lo] <= xs[hi] - t ? lo : hi;
 }
+
+export type OTick = { i: number; label: string };
+
+/** x labels for a chart whose points are evenly spaced (closed-market time removed): each label sits on a real data point */
+export function ordinalTicks(xs: number[], width: number, local = false): OTick[] {
+  const n = xs.length;
+  if (n < 2) return [];
+  const t0 = xs[0], t1 = xs[n - 1], span = t1 - t0;
+  const maxTicks = Math.max(2, Math.floor(width / 64));
+  const out: OTick[] = [];
+  const at = (t: number) => { let i = nearest(xs, t); if (xs[i] < t && i < n - 1) i++; return i; };
+  if (local && span <= 2 * DAY) {
+    // hour marks, only where the market was actually trading at that hour
+    for (const k of timeTicks(t0, t1, width, true)) {
+      const i = at(k.t);
+      if (xs[i] - k.t <= 10 * 60000 && out[out.length - 1]?.i !== i) out.push({ i, label: k.label });
+    }
+    return out;
+  }
+  if (local) {
+    const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const days: OTick[] = [];
+    for (let i = 1; i < n; i++) {
+      const d = new Date(xs[i]);
+      if (d.getDate() !== new Date(xs[i - 1]).getDate()) days.push({ i, label: `${WD[d.getDay()]} ${d.getDate()}` });
+    }
+    const step = Math.ceil(days.length / maxTicks);
+    return days.filter((_, k) => (days.length - 1 - k) % step === 0);
+  }
+  if (span < 75 * DAY) {
+    const step = Math.max(5, Math.ceil(n / maxTicks / 5) * 5);
+    for (let i = n - 1; i >= 0; i -= step) {
+      const d = new Date(xs[i]);
+      out.unshift({ i, label: `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}` });
+    }
+    return out;
+  }
+  // months or years: put the label on the first trading day of each
+  for (const k of timeTicks(t0, t1, width)) {
+    const i = at(k.t);
+    if (out[out.length - 1]?.i !== i) out.push({ i, label: k.label });
+  }
+  return out;
+}

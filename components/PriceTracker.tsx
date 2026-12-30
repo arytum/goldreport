@@ -111,10 +111,10 @@ export function PriceTracker(p: Props) {
   const hi = hover != null && hover < s.ys.length ? hover : null;
   const up = dayChange >= 0;
   const intraday = intraKey != null;
-  const note = range === "1D" ? "5-minute prices over the last 24 hours, in your local time; gaps are when the market was closed"
-    : range === "1W" ? "30-minute prices over the last 7 days, in your local time; gaps are when the market was closed"
+  const note = range === "1D" ? "5-minute prices over the last 24 hours of trading, in your local time; closed hours are left out"
+    : range === "1W" ? "30-minute prices over the last 7 days, in your local time; closed hours and the weekend are left out"
     : long ? (real ? "Monthly average, in today's dollars; latest point is the current price" : "Monthly average; latest point is the current price")
-    : "Daily close";
+    : "Daily close on trading days; weekends and holidays are left out";
 
   return (
     <div>
@@ -178,7 +178,7 @@ export function PriceTracker(p: Props) {
             <TimeChart
               xs={s.xs} ys={s.ys} color="var(--gold)" height={320} log={long && !real} area areaColor="var(--gold-soft)"
               fmt={(v) => (long && v >= 1000 ? `$${v / 1000}k` : usd(v))}
-              hover={hi} onHover={setHover} shade={s.shade} localTime={intraday} gapMs={range === "1D" ? 20 * 60000 : range === "1W" ? 2 * 3600000 : undefined}
+              hover={hi} onHover={setHover} shade={s.shade} localTime={intraday} ordinal={!long} gapMs={range === "1D" ? 20 * 60000 : range === "1W" ? 2 * 3600000 : undefined}
               label={`Gold price, ${range} range, from ${usd(first)} to ${usd(end)}`}
             />
           </>
