@@ -1,3 +1,4 @@
+import { Change } from "@/components/Change";
 import { report, type Signal } from "@/lib/data";
 import { dayLabel, linkWords, monthLabel, pct, signed, ts, usd } from "@/lib/format";
 import { PriceTracker } from "@/components/PriceTracker";
@@ -37,11 +38,11 @@ export default function Page() {
     return v;
   };
   const tiles = [
-    { label: "1 month", v: (h.last / priceOn(30) - 1) * 100 },
-    { label: "1 year", v: (h.last / priceOn(365) - 1) * 100 },
-    { label: "5 years", v: (h.last / daily[0][1] - 1) * 100 },
-    { label: "30 years", v: (h.last / h.start - 1) * 100 },
-  ];
+    { label: "1 month", base: priceOn(30) },
+    { label: "1 year", base: priceOn(365) },
+    { label: "5 years", base: daily[0][1] },
+    { label: "30 years", base: h.start },
+  ].map((t) => ({ ...t, v: (h.last / t.base - 1) * 100, d: h.last - t.base }));
   const fromAth = (h.last / h.athDaily - 1) * 100;
   const multiple = h.last / h.start;
   const realMultiple = h.last / h.realStart;
@@ -112,7 +113,7 @@ export default function Page() {
             {tiles.map((t) => (
               <div key={t.label} className="rounded-2xl border border-line bg-surface p-4">
                 <dt className="text-[12px] font-medium uppercase tracking-wider text-ink-3">{t.label}</dt>
-                <dd className={`tnum mt-1 text-[22px] font-semibold ${t.v >= 0 ? "text-good" : "text-bad"}`}>{pct(t.v, Math.abs(t.v) >= 100 ? 0 : 1)}</dd>
+                <dd><Change percent={t.v} amount={t.d} digits={Math.abs(t.v) >= 100 ? 0 : 1} className={`tnum mt-1 text-[22px] font-semibold ${t.v >= 0 ? "text-good" : "text-bad"}`} /></dd>
               </div>
             ))}
             <div className="rounded-2xl border border-line bg-surface p-4">
@@ -122,7 +123,7 @@ export default function Page() {
             </div>
             <div className="rounded-2xl border border-line bg-surface p-4">
               <dt className="text-[12px] font-medium uppercase tracking-wider text-ink-3">From record</dt>
-              <dd className={`tnum mt-1 text-[22px] font-semibold ${fromAth >= -0.5 ? "text-good" : "text-bad"}`}>{pct(fromAth)}</dd>
+              <dd><Change percent={fromAth} amount={h.last - h.athDaily} className={`tnum mt-1 text-[22px] font-semibold ${fromAth >= -0.5 ? "text-good" : "text-bad"}`} /></dd>
               <dd className="text-[12px] text-ink-2">below the peak</dd>
             </div>
           </dl>
@@ -168,7 +169,7 @@ export default function Page() {
                   <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{e.text}</p>
                 </div>
                 <div className="mt-1 flex items-baseline gap-2 sm:mt-0 sm:block sm:text-right">
-                  <div className={`tnum text-[19px] font-semibold ${e.change >= 0 ? "text-good" : "text-bad"}`}>{pct(e.change, 0)}</div>
+                  <Change percent={e.change} amount={e.end - e.start} digits={0} className={`tnum text-[19px] font-semibold ${e.change >= 0 ? "text-good" : "text-bad"}`} />
                   <div className="tnum text-[13px] whitespace-nowrap text-ink-2">{usd(e.start)} → {usd(e.end)}</div>
                 </div>
               </div>
